@@ -1,21 +1,23 @@
 const VERSION = '0.4.3';
-const BUILD = '0.4.3-pages-pwa1';
+const BUILD = '0.4.3-pages-pwa2';
 const PREFIX = 'dateilaterne-pages:' + self.registration.scope + ':';
 const CACHE = PREFIX + BUILD;
 const BASE = new URL(self.registration.scope);
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest?v=043-2', './icon-192.png', './icon-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, BASE).href));
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const indexURL = new URL('./index.html', BASE);
   const sourceURL = new URL(indexURL);
   sourceURL.searchParams.set('build', BUILD);
-  const html = await fetch(sourceURL, {cache: 'reload'});
   const marker = `<meta name="dateilaterne-build" content="${BUILD}">`;
-  if (!html.ok || !(await html.clone().text()).includes(marker)) throw new Error('Website build not available');
   const cache = await caches.open(CACHE);
   try {
-    await cache.addAll(ASSETS.slice(2).map(path => new Request(new URL(path, BASE), {cache:'reload'})));
+    const [html] = await Promise.all([
+      fetch(sourceURL, {cache:'reload'}),
+      cache.addAll(ASSETS.slice(2).map(path => new Request(new URL(path, BASE), {cache:'reload'})))
+    ]);
+    if (!html.ok || !(await html.clone().text()).includes(marker)) throw new Error('Website build not available');
     await cache.put(indexURL, html.clone());
     await cache.put(BASE, html);
     await self.skipWaiting();
@@ -42,7 +44,7 @@ self.addEventListener('message', event => {
         ready = [...URLS].every(url => stored.has(url));
       }
     } catch { /* Report not ready if storage is unavailable. */ }
-    port.postMessage({type:'offline-version', version:VERSION, ready});
+    port.postMessage({type:'offline-version', version:VERSION, build:BUILD, ready});
   })());
 });
 
@@ -51,6 +53,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== BASE.origin) return;
   if (request.mode === 'navigate') url.search = '';
+  if (url.href === new URL('./manifest.webmanifest', BASE).href) url.search = '?v=043-2';
   if (!URLS.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

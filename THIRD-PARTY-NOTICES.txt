@@ -1,4 +1,4 @@
-DateiLaterne v0.1
+DateiLaterne
 Third-party notices for the standalone browser test build (PDF.js 6.5.438 and bundled resources; markdown-it 15.1.0).
 
 

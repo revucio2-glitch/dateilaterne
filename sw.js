@@ -1,5 +1,5 @@
 const VERSION = '0.4.3';
-const BUILD = '0.4.3-pages-pwa4';
+const BUILD = '0.4.3-pages-pwa5';
 const PREFIX = 'dateilaterne-pages:' + self.registration.scope + ':';
 const CACHE = PREFIX + BUILD;
 const BASE = new URL(self.registration.scope);
